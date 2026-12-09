@@ -1,7 +1,7 @@
 (defsystem "compute-backend-seatbelt"
   :version "0.1.1"
   :description "Confining compute-protocol backend: macOS Seatbelt (sandbox-exec, generated SBPL profile)"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "compute-protocol" "0.3.1")
                (:version "process-protocol" "0.4.1")
