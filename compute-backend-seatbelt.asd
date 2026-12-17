@@ -4,7 +4,7 @@
   :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "compute-protocol" "0.6.0")
-               (:version "process-protocol" "0.10.0")
+               (:version "process-protocol" "0.10.1")
                (:version "process-backend-uiop" "0.4.0")
                "uiop")
   :serial t
