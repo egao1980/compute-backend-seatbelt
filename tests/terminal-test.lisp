@@ -111,6 +111,39 @@
           (ng (search "OPENED" (nth-value 1 (run-in c (sh (open-probe other :in)))))
               "another terminal stays closed"))))))
 
+#+sbcl
+(defun run-on-terminal (confinement device script)
+  "Run SCRIPT confined, with DEVICE (a terminal) as stdin. → (values code out err)."
+  (sc:with-confined-launch (l *backend* confinement (sh script))
+    (with-open-file (in device :direction :io :if-exists :overwrite
+                               :element-type '(unsigned-byte 8))
+      (let ((p (sb-ext:run-program (first (sc:confined-launch-argv l))
+                                   (rest (sc:confined-launch-argv l))
+                                   :input in :output :stream :error :stream :wait nil
+                                   :directory (sc:confined-launch-directory l)
+                                   :environment (mapcar (lambda (c) (format nil "~a=~a" (car c) (cdr c)))
+                                                        (sc:confined-launch-env l)))))
+        (unwind-protect
+             (progn (sb-ext:process-wait p)
+               (values (sb-ext:process-exit-code p)
+                       (uiop:slurp-stream-string (sb-ext:process-output p))
+                       (uiop:slurp-stream-string (sb-ext:process-error p))))
+          (sb-ext:process-close p))))))
+
+#+sbcl
+(deftest-macos inherited-terminal-ioctl-denied
+  ;; A terminal fd the child inherits (stdin) takes no ioctl: no TIOCSTI into it.
+  (with-pty (slave)
+    (with-scratch (root)
+      (multiple-value-bind (code out err)
+          (run-on-terminal (area-confinement root) slave "stty -a >/dev/null && echo IOCTL")
+        (ng (eql 0 code))
+        (ng (search "IOCTL" out) "ioctl on the inherited terminal refused")
+        (ok (search "Operation not permitted" err)))
+      (ok (search "IOCTL" (nth-value 1 (run-on-terminal (area-confinement root :terminal slave)
+                                                        slave "stty -a >/dev/null && echo IOCTL")))
+          "with :terminal it is the command's own terminal"))))
+
 (deftest-macos hostile-path-adds-no-rule
   ;; A writable directory whose name holds a quote, parentheses and a newline:
   ;; SBPL-STRING keeps it one literal, so it cannot open the rest of the disk.
