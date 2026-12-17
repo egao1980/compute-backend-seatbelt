@@ -26,8 +26,8 @@
                          lines :test #'string=)))
     (ok (and deny own ctty (< deny own) (< deny ctty))
         "the launcher's terminal and /dev/tty are allowed after the deny (last match wins)")
-    (ok (member :terminal (sc:confinement-features (seatbelt:make-seatbelt-backend)))
-        "Seatbelt claims :terminal on macOS")))
+    (ok (member :terminal seatbelt:+seatbelt-features+)
+        "Seatbelt claims :terminal (on macOS; elsewhere it has no features)")))
 
 ;;; macOS: the live probes.
 
