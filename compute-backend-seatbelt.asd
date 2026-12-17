@@ -1,11 +1,11 @@
 (defsystem "compute-backend-seatbelt"
-  :version "0.1.1"
+  :version "0.2.0"
   :description "Confining compute-protocol backend: macOS Seatbelt (sandbox-exec, generated SBPL profile)"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ((:version "compute-protocol" "0.3.1")
-               (:version "process-protocol" "0.4.1")
-               (:version "process-backend-uiop" "0.3.2")
+  :depends-on ((:version "compute-protocol" "0.6.0")
+               (:version "process-protocol" "0.10.1")
+               (:version "process-backend-uiop" "0.4.0")
                "uiop")
   :serial t
   :pathname "src"
@@ -27,6 +27,7 @@
                (:file "argv-test")        ; every OS: sandbox-exec argv, limits, size refusal
                (:file "backend-test")     ; every OS: features, availability, checks
                (:file "launch-test")      ; macOS: confine-command end to end
+               (:file "terminal-test")          ; every OS: profile; macOS: pty / tty probes
                (:file "tools-test" :if-feature :sbcl)  ; macOS: tools, limits, confined SBCL image
                (:file "suite-test" :if-feature :sbcl)  ; macOS: RUN-CONFINEMENT-SUITE, 21 laws
                (:module "golden"          ; the exact SEATBELT-PROFILE texts

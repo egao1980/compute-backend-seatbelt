@@ -34,16 +34,20 @@
     "(allow mach-lookup (global-name \"com.apple.logd\"))"
     "(allow mach-lookup (global-name \"com.apple.diagnosticd\"))"
     "(allow mach-lookup (global-name \"com.apple.cfprefsd.daemon\"))"
-    "(allow mach-lookup (global-name \"com.apple.cfprefsd.agent\"))"
-    "(allow pseudo-tty)"
-    "(allow file-read* file-write* file-ioctl (literal \"/dev/ptmx\"))"
-    "(allow file-read* file-write* file-ioctl (regex #\"^/dev/ttys[0-9]+$\"))")
+    "(allow mach-lookup (global-name \"com.apple.cfprefsd.agent\"))")
   "The first lines of every profile, in order. Deny everything, then what a shell,
 coreutils, git and SBCL need: exec and fork (children inherit the sandbox),
 signals and process info within the sandbox only, sysctl reads, preferences,
 user/group lookups (opendirectoryd libinfo + membership: getpwuid, `id -un`),
-notifyd, logging, cfprefsd, and terminals (pty allocation, /dev/ptmx, the
-/dev/ttysN slaves). No network, no file access: those come from the confinement.")
+notifyd, logging, cfprefsd. No terminal (compute-backend-seatbelt#4: the pty
+slaves are the user's other terminals), no network, no file access: those come
+from the confinement.")
+
+(defparameter +seatbelt-terminal-deny+
+  '("(deny file-read* file-write* file-ioctl (regex #\"^/dev/(tty|pty|cu\\.|console)\"))")
+  "Lines after the device rules: every terminal and serial device (/dev/tty, the pty
+slaves /dev/ttysN, legacy /dev/ttyXN and /dev/ptyXN, /dev/tty.* and /dev/cu.*,
+/dev/console) is closed, also under READ :ALL. A fixed regex: no caller text.")
 
 (defparameter +seatbelt-metadata-literals+
   '("/etc" "/tmp" "/var")
@@ -142,7 +146,10 @@ no type (subpath), anything else is a file (literal). The lines, in order:
    (first occurrence). Path lookups and realpath(3) need them.
 3. Writes: (allow file-read* file-write* (subpath P)) per WRITABLE, then TMP when
    non-NIL, then SHARED-TMP when the confinement's TMP is :SHARED; then
-   (allow file-read* file-write* file-ioctl (literal D)) per SC:+DEVICE-PATHS+.
+   (allow file-read* file-write* file-ioctl (literal D)) per SC:+DEVICE-PATHS+;
+   then +SEATBELT-TERMINAL-DENY+ (every terminal closed); then, when the
+   confinement has a TERMINAL T, (allow file-read* file-write* file-ioctl (literal T))
+   and the same for \"/dev/tty\".
 4. Deny-read (deny wins): (deny file-read* file-write* (subpath P)) per DENY-READ
    entry, file or directory alike.
 5. Network. :NONE: nothing. :ALLOW: (allow network*), then
@@ -179,8 +186,15 @@ no type (subpath), anything else is a file (literal). The lines, in order:
       ;; 3. writes (always subpath), then the devices (fixed strings, literal)
       (dolist (w writes)
         (emit (%rule "allow file-read* file-write*" "subpath" w)))
-      (dolist (d sc:+device-paths+)
-        (emit (%rule "allow file-read* file-write* file-ioctl" "literal" d)))
+      (progn
+        (dolist (d sc:+device-paths+)
+          (emit (%rule "allow file-read* file-write* file-ioctl" "literal" d)))
+        ;; 3b. terminals: all closed, then the launcher's own one (a string literal)
+        (dolist (line +seatbelt-terminal-deny+) (emit line))
+        (let ((terminal (sc:confinement-terminal c)))
+          (when terminal
+            (emit (%rule "allow file-read* file-write* file-ioctl" "literal" terminal))
+            (emit (%rule "allow file-read* file-write* file-ioctl" "literal" "/dev/tty")))))
       ;; 4. deny-read, last among the file rules: subpath for files and directories
       (dolist (p (sc:confinement-deny-read c))
         (emit (%rule "deny file-read* file-write*" "subpath" p)))
