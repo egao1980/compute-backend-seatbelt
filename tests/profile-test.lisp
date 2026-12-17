@@ -137,9 +137,8 @@
                                                                     :read :system)
                                                +test-tmp+)))
          (regex-lines (remove-if-not (lambda (l) (search "(regex" l)) lines)))
-    (ok (equal '("(allow file-read* file-write* file-ioctl (regex #\"^/dev/ttys[0-9]+$\"))")
-               regex-lines)
-        "only the base tty rule uses a regex")
+    (ok (equal compute-backend-seatbelt:+seatbelt-terminal-deny+ regex-lines)
+        "only the fixed terminal deny uses a regex")
     (ok (member "(allow file-read* file-write* (subpath \"/w/a.*[x]$^\"))" lines :test #'string=))
     (ok (member "(allow file-read* (subpath \"/w/r+?\"))" lines :test #'string=))))
 

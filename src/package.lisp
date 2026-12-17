@@ -26,6 +26,7 @@
            #:seatbelt-backend
            #:make-seatbelt-backend
            #:seatbelt-backend-sandbox-exec
-           #:use-seatbelt-backend))
+           #:use-seatbelt-backend
+           #:+seatbelt-terminal-deny+))
 
 (in-package #:compute-backend-seatbelt)

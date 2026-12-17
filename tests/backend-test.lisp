@@ -15,7 +15,7 @@
 
 (deftest backend-feature-table
   (ok (equal '(:filesystem :read-system :deny-read :network-none :network-allow :network-ports
-               :cpu-limit :file-size-limit :process-limit)
+               :cpu-limit :file-size-limit :process-limit :terminal)
              seatbelt:+seatbelt-features+))
   (ok (equal seatbelt:+seatbelt-features+
              (remove-if-not (lambda (f) (member f seatbelt:+seatbelt-features+))

@@ -14,7 +14,7 @@
 
 (defparameter +seatbelt-features+
   '(:filesystem :read-system :deny-read :network-none :network-allow :network-ports
-    :cpu-limit :file-size-limit :process-limit)
+    :cpu-limit :file-size-limit :process-limit :terminal)
   "What Seatbelt enforces on macOS, in SC:+CONFINEMENT-FEATURES+ order. Not
 :NETWORK-HOSTS (needs a filtering proxy, R4d-5) nor :MEMORY-LIMIT (macOS does not
 enforce RLIMIT_AS).")
