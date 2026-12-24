@@ -17,7 +17,8 @@
 (defsystem "compute-backend-seatbelt/tests"
   :depends-on ("compute-backend-seatbelt"
                (:feature :sbcl "compute-protocol/confinement-suite")
-               "rove")
+               (:version "rove" "0.15.1")
+               (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
